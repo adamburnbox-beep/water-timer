@@ -2,15 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Visual Water Timer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        :root {
+            --app-height: 100dvh;
+        }
+
         @keyframes waveMove {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
         
+        body {
+            height: var(--app-height);
+            min-height: -webkit-fill-available;
+            background-color: #111827;
+        }
+
         #water {
             transition: height 1s linear, background-color 0.5s ease;
             position: absolute;
@@ -21,7 +31,7 @@
 
         .wave-container {
             position: absolute;
-            top: -59px; 
+            top: -55px; 
             left: 0;
             width: 100%;
             height: 60px;
@@ -42,7 +52,7 @@
         .wave-svg.secondary {
             opacity: 0.6;
             animation: waveMove 6s linear infinite reverse;
-            transform: translateY(-15px); 
+            transform: translateY(-12px); 
         }
 
         .is-low #water { background-color: #ef4444 !important; }
@@ -57,18 +67,24 @@
             border-radius: 50%;
             pointer-events: none;
         }
+
+        /* Essential for mobile: prevents accidental zooming or selection */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
     </style>
 </head>
-<body class="bg-gray-900 h-screen flex flex-col items-center justify-center overflow-hidden font-sans text-white">
+<body class="flex flex-col items-center justify-center overflow-hidden font-sans text-white p-safe">
 
+    <!-- Tank Background -->
     <div id="timerContainer" class="absolute inset-0 bg-gray-800 transition-colors duration-500">
         <div id="water" class="bg-blue-500 h-0">
             <div class="wave-container">
-                <!-- Secondary Wave (Back) -->
                 <svg class="wave-svg secondary" fill="#60a5fa" viewBox="0 0 100 20" preserveAspectRatio="none">
                     <path d="M 0 10 Q 12.5 0 25 10 T 50 10 Q 62.5 0 75 10 T 100 10 L 100 20 L 0 20 Z" />
                 </svg>
-                <!-- Primary Wave (Front) -->
                 <svg class="wave-svg" fill="#3b82f6" viewBox="0 0 100 20" preserveAspectRatio="none">
                     <path d="M 0 10 Q 12.5 20 25 10 T 50 10 Q 62.5 20 75 10 T 100 10 L 100 20 L 0 20 Z" />
                 </svg>
@@ -77,36 +93,43 @@
         </div>
     </div>
 
-    <div class="relative z-10 flex flex-col items-center justify-between h-full py-12 w-full max-w-md px-6 pointer-events-none">
-        <div class="flex flex-col items-center space-y-4 pointer-events-auto">
-            <h1 class="text-3xl font-bold tracking-tight opacity-80 uppercase">Time Remaining</h1>
-            <div id="timeDisplay" class="text-7xl font-mono font-black drop-shadow-lg">00:00</div>
-            <div id="setupControls" class="flex items-center space-x-2 bg-gray-700/50 p-4 rounded-2xl backdrop-blur-sm">
-                <input type="number" id="minutesInput" placeholder="Min" min="0" max="99" class="w-20 bg-gray-800 border border-gray-600 rounded-lg p-2 text-center text-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <span class="text-2xl">:</span>
-                <input type="number" id="secondsInput" placeholder="Sec" min="0" max="59" class="w-20 bg-gray-800 border border-gray-600 rounded-lg p-2 text-center text-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <!-- UI Overlay: Responsive scaling for small screens -->
+    <div class="relative z-10 flex flex-col items-center justify-between h-full py-4 md:py-12 w-full max-w-md px-6 pointer-events-none">
+        
+        <!-- Header & Inputs -->
+        <div class="flex flex-col items-center space-y-2 md:space-y-6 pointer-events-auto mt-4">
+            <h1 class="text-lg md:text-3xl font-bold tracking-tight opacity-70 uppercase text-center">Time Remaining</h1>
+            <div id="timeDisplay" class="text-6xl md:text-8xl font-mono font-black drop-shadow-2xl">00:00</div>
+            
+            <div id="setupControls" class="flex items-center space-x-2 bg-gray-900/60 p-3 md:p-5 rounded-3xl backdrop-blur-md border border-white/10">
+                <input type="number" id="minutesInput" placeholder="Min" min="0" max="99" class="w-16 md:w-24 bg-gray-800/80 border border-gray-600 rounded-xl p-2 text-center text-xl md:text-3xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <span class="text-2xl md:text-4xl font-bold">:</span>
+                <input type="number" id="secondsInput" placeholder="Sec" min="0" max="59" class="w-16 md:w-24 bg-gray-800/80 border border-gray-600 rounded-xl p-2 text-center text-xl md:text-3xl focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
         </div>
 
-        <div class="flex items-center justify-center flex-1 w-full">
-            <button id="finishBtn" class="hidden pointer-events-auto scale-0 transition-transform duration-300 transform hover:scale-110 active:scale-95 bg-green-500 text-white font-black text-4xl px-12 py-6 rounded-full shadow-[0_0_50px_rgba(34,197,94,0.5)] border-4 border-white">
+        <!-- Center Button (Finish) -->
+        <div class="flex items-center justify-center flex-1 w-full my-4">
+            <button id="finishBtn" class="hidden pointer-events-auto scale-0 transition-all duration-300 transform hover:scale-110 active:scale-90 bg-green-500 text-white font-black text-2xl md:text-5xl px-10 py-5 md:px-16 md:py-8 rounded-full shadow-[0_20px_50px_rgba(34,197,94,0.4)] border-4 border-white">
                 FINISH!
             </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 w-full pointer-events-auto">
-            <button id="startBtn" class="bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold text-xl shadow-lg transition-all active:translate-y-1">START</button>
-            <button id="pauseBtn" class="bg-yellow-600 hover:bg-yellow-500 py-4 rounded-xl font-bold text-xl shadow-lg transition-all active:translate-y-1">PAUSE</button>
-            <button id="stopBtn" class="bg-red-600 hover:bg-red-500 py-4 rounded-xl font-bold text-xl shadow-lg transition-all active:translate-y-1">STOP</button>
-            <button id="resetBtn" class="bg-gray-600 hover:bg-gray-500 py-4 rounded-xl font-bold text-xl shadow-lg transition-all active:translate-y-1">RESET</button>
+        <!-- Controls Grid -->
+        <div class="grid grid-cols-2 gap-3 md:gap-4 w-full pointer-events-auto mb-6 md:mb-0">
+            <button id="startBtn" class="bg-blue-600 hover:bg-blue-500 py-4 md:py-5 rounded-2xl font-black text-lg md:text-2xl shadow-xl active:translate-y-1 transition-all">START</button>
+            <button id="pauseBtn" class="bg-amber-500 hover:bg-amber-400 py-4 md:py-5 rounded-2xl font-black text-lg md:text-2xl shadow-xl active:translate-y-1 transition-all">PAUSE</button>
+            <button id="stopBtn" class="bg-red-600 hover:bg-red-500 py-4 md:py-5 rounded-2xl font-black text-lg md:text-2xl shadow-xl active:translate-y-1 transition-all">STOP</button>
+            <button id="resetBtn" class="bg-gray-600 hover:bg-gray-500 py-4 md:py-5 rounded-2xl font-black text-lg md:text-2xl shadow-xl active:translate-y-1 transition-all">RESET</button>
         </div>
     </div>
 
-    <div id="statusModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 hidden opacity-0 transition-opacity duration-500">
-        <div class="bg-white text-gray-900 p-8 rounded-3xl text-center shadow-2xl transform scale-90 transition-transform duration-500 max-w-sm">
-            <h2 id="modalTitle" class="text-4xl font-black mb-4">WELL DONE!</h2>
-            <p id="modalMessage" class="text-xl mb-6">Task complete. You can stop working now.</p>
-            <button id="closeModal" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold text-lg w-full">OKAY</button>
+    <!-- Modals -->
+    <div id="statusModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 hidden opacity-0 transition-opacity duration-500 p-6">
+        <div class="bg-white text-gray-900 p-8 md:p-12 rounded-[2.5rem] text-center shadow-2xl transform scale-90 transition-transform duration-500 max-w-sm w-full">
+            <h2 id="modalTitle" class="text-3xl md:text-5xl font-black mb-4 leading-tight">WELL DONE!</h2>
+            <p id="modalMessage" class="text-xl md:text-2xl mb-8 opacity-80">Task complete.</p>
+            <button id="closeModal" class="bg-blue-600 text-white px-10 py-4 rounded-full font-black text-xl w-full active:scale-95 transition-transform">OKAY</button>
         </div>
     </div>
 
@@ -149,7 +172,7 @@
             if (Math.random() > 0.5) return;
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
-            const size = Math.random() * 20 + 5 + 'px';
+            const size = Math.random() * 18 + 6 + 'px';
             bubble.style.width = size; bubble.style.height = size;
             bubble.style.left = Math.random() * 100 + '%';
             bubbleLayer.appendChild(bubble);
@@ -169,7 +192,7 @@
                 timeLeft = (mins * 60) + secs;
                 totalDuration = timeLeft;
                 if (timeLeft <= 0) return;
-                setupControls.classList.add('opacity-30', 'pointer-events-none');
+                setupControls.classList.add('opacity-20', 'pointer-events-none');
             }
             isPaused = false;
             finishBtn.classList.remove('hidden');
@@ -193,7 +216,7 @@
             updateDisplay();
             finishBtn.classList.remove('scale-100');
             setTimeout(() => finishBtn.classList.add('hidden'), 300);
-            setupControls.classList.remove('opacity-30', 'pointer-events-none');
+            setupControls.classList.remove('opacity-20', 'pointer-events-none');
             bubbleLayer.innerHTML = ''; body.classList.remove('is-low');
         }
 
@@ -215,17 +238,18 @@
         }
 
         function createConfetti() {
-            for (let i = 0; i < 100; i++) {
+            for (let i = 0; i < 120; i++) {
                 const confetti = document.createElement('div');
                 confetti.style.position = 'absolute'; confetti.style.pointerEvents = 'none';
                 confetti.style.left = Math.random() * 100 + 'vw'; confetti.style.top = '-20px';
                 confetti.style.width = '10px'; confetti.style.height = '10px';
-                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 50%)`;
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 60%)`;
+                confetti.style.zIndex = '100';
                 document.body.appendChild(confetti);
                 const animation = confetti.animate([
                     { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
-                    { transform: `translate(${(Math.random() - 0.5) * 200}px, ${window.innerHeight}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
-                ], { duration: 2000 + Math.random() * 3000, easing: 'cubic-bezier(0, .9, .57, 1)' });
+                    { transform: `translate(${(Math.random() - 0.5) * 300}px, ${window.innerHeight}px) rotate(${Math.random() * 1080}deg)`, opacity: 0 }
+                ], { duration: 2500 + Math.random() * 3000, easing: 'cubic-bezier(0, .9, .57, 1)' });
                 animation.onfinish = () => confetti.remove();
             }
         }
